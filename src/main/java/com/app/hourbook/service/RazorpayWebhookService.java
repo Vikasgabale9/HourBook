@@ -158,7 +158,7 @@ public class RazorpayWebhookService {
                                 ? "REVIEW_REQUIRED"
                                 : "PROCESSED",
                         needsReconciliation
-                                ? "Payment captured after booking expiry/cancellation; reconcile or refund"
+                                ? "Payment captured after booking expiry/cancellation or another payment was already recorded; manual reconciliation required"
                                 : null
                 );
             }
@@ -247,12 +247,24 @@ public class RazorpayWebhookService {
     }
 
     /*
-     * Returns true if a captured payment needs manual reconciliation.
+     * Returns true when a captured payment needs manual reconciliation.
+     *
+     * The booking row is already locked by findByRazorpayOrderId().
      */
     private boolean markPaid(Booking booking, String paymentId) {
 
-        if (paymentId != null && !paymentId.isBlank()) {
-            booking.setRazorpayPaymentId(paymentId);
+        if (paymentId == null || paymentId.isBlank()) {
+            return true;
+        }
+
+        // Never overwrite the reference to an already-recorded successful payment.
+        if (booking.getPaymentStatus() == PaymentStatus.PAID) {
+            return !paymentId.equals(booking.getRazorpayPaymentId());
+        }
+
+        // A late event must not reverse a recorded refund state.
+        if (booking.getPaymentStatus() == PaymentStatus.REFUNDED) {
+            return true;
         }
 
         boolean expired =
@@ -261,16 +273,21 @@ public class RazorpayWebhookService {
         boolean cancelled =
                 booking.getStatus() == BookingStatus.CANCELLED;
 
+        // Record the captured payment even if the reservation can no longer be reopened.
+        booking.setRazorpayPaymentId(paymentId);
         booking.setPaymentStatus(PaymentStatus.PAID);
 
         if (expired || cancelled) {
-            // Never reopen a cancelled or expired reservation automatically.
             bookingRepository.save(booking);
             return true;
         }
 
         if (booking.getStatus() == BookingStatus.PENDING) {
             booking.setStatus(BookingStatus.CONFIRMED);
+        } else {
+            // Do not silently change an unexpected booking state.
+            bookingRepository.save(booking);
+            return true;
         }
 
         bookingRepository.save(booking);
@@ -279,23 +296,24 @@ public class RazorpayWebhookService {
 
     private void markFailed(Booking booking, String paymentId) {
 
-        // A late failure must not reverse a successful payment.
+        // A failure notification must never downgrade a successful payment.
         if (booking.getPaymentStatus() == PaymentStatus.PAID
+                || booking.getPaymentStatus() == PaymentStatus.REFUNDED
                 || booking.getStatus() == BookingStatus.CONFIRMED
                 || booking.getStatus() == BookingStatus.COMPLETED) {
             return;
         }
 
-        if (paymentId != null && !paymentId.isBlank()) {
-            booking.setRazorpayPaymentId(paymentId);
+        // Do not change an expired/cancelled booking based on a late failure event.
+        if (booking.getStatus() == BookingStatus.CANCELLED
+                || booking.getPaymentStatus() == PaymentStatus.EXPIRED) {
+            return;
         }
 
+        // Keep the booking PENDING so the customer can retry within the booking timeout.
+        // Do not store a failed payment ID in razorpayPaymentId: that field represents
+        // the successful payment reference.
         booking.setPaymentStatus(PaymentStatus.FAILED);
-
-        if (booking.getStatus() == BookingStatus.PENDING) {
-            booking.setStatus(BookingStatus.CANCELLED);
-        }
-
         bookingRepository.save(booking);
     }
 

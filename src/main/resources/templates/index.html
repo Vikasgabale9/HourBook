@@ -1,1292 +1,279 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<meta name="theme-color" content="#0B0F19">
+	<meta name="theme-color" content="#101827">
 	<title>HourBook | Your Game Starts Here</title>
-
-	<!-- Browser-tab icon (the HourBook mark) -->
-	<link rel="icon" type="image/svg+xml"
-		  href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%238B5CF6'/%3E%3Crect x='9' y='9' width='30' height='30' rx='6' fill='none' stroke='white' stroke-opacity='.6' stroke-width='2'/%3E%3Ccircle cx='24' cy='24' r='9' fill='%23312E81' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M24 24v-6M24 24l4.5 3' stroke='%235EEAD4' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
-
+	<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%237C3AED'/%3E%3Crect x='9' y='9' width='30' height='30' rx='6' fill='none' stroke='white' stroke-opacity='.6' stroke-width='2'/%3E%3Ccircle cx='24' cy='24' r='9' fill='%23101827' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M24 24v-6M24 24l4.5 3' stroke='%23B8F34A' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link
-			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
-			rel="stylesheet">
-
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
 	<style>
-		:root {
-			--bg: #0B0F19;
-			--purple: #8B5CF6;
-			--purple-l: #A78BFA;
-			--cyan: #06B6D4;
-			--cyan-l: #22D3EE;
-			--emerald: #10B981;
-			--emerald-l: #34D399;
-			--text: #F1F5F9;
-			--muted: #A5B0C8;
-			--glass-b: rgba(255, 255, 255, .12);
-			--radius: 24px;
-			--font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-			--font-d: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-			--ease: .25s cubic-bezier(.2, .7, .2, 1)
-		}
-
-		*,
-		*::before,
-		*::after {
-			box-sizing: border-box
-		}
-
-		html {
-			scroll-behavior: smooth;
-			-webkit-text-size-adjust: 100%
-		}
-
-		body {
-			margin: 0;
-			min-height: 100vh;
-			color: var(--text);
-			background: var(--bg);
-			font-family: var(--font);
-			line-height: 1.55;
-			overflow-x: hidden
-		}
-
-		a {
-			color: inherit
-		}
-
-		:focus-visible {
-			outline: 3px solid var(--cyan-l);
-			outline-offset: 3px
-		}
-
-		.sr-only {
-			position: absolute;
-			width: 1px;
-			height: 1px;
-			margin: -1px;
-			padding: 0;
-			overflow: hidden;
-			clip: rect(0, 0, 0, 0);
-			white-space: nowrap;
-			border: 0
-		}
-
-		.skip {
-			position: fixed;
-			left: .75rem;
-			top: -4rem;
-			z-index: 100;
-			padding: .7rem 1rem;
-			border-radius: 12px;
-			background: #fff;
-			color: #0B0F19;
-			font-weight: 700;
-			transition: top .15s
-		}
-
-		.skip:focus {
-			top: .75rem
-		}
-
-		/* ---------- Ambient background ---------- */
-		.bg {
-			position: fixed;
-			inset: 0;
-			z-index: 0;
-			overflow: hidden;
-			pointer-events: none
-		}
-
-		.bg::after {
-			content: "";
-			position: absolute;
-			inset: 0;
-			opacity: .5;
-			background-image:
-					linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
-					linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
-			background-size: 48px 48px;
-			-webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 75%);
-			mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 75%)
-		}
-
-		.orb {
-			position: absolute;
-			border-radius: 50%;
-			filter: blur(100px);
-			opacity: .45;
-			animation: drift 22s ease-in-out infinite alternate
-		}
-
-		.orb.o1 {
-			width: 520px;
-			height: 520px;
-			left: -160px;
-			top: -120px;
-			background: var(--purple)
-		}
-
-		.orb.o2 {
-			width: 440px;
-			height: 440px;
-			right: -140px;
-			top: 18%;
-			background: var(--cyan);
-			animation-delay: -8s
-		}
-
-		.orb.o3 {
-			width: 380px;
-			height: 380px;
-			left: 28%;
-			bottom: -160px;
-			background: var(--emerald);
-			opacity: .3;
-			animation-delay: -14s
-		}
-
-		@keyframes drift {
-			to {
-				transform: translate(40px, 30px) scale(1.08)
-			}
-		}
-
-		.shell {
-			position: relative;
-			z-index: 1;
-			width: 100%;
-			max-width: 1240px;
-			margin-inline: auto;
-			padding-inline: 1rem
-		}
-
-		@media (min-width:768px) {
-			.shell {
-				padding-inline: 1.5rem
-			}
-		}
-
-		/* ---------- Top bar ---------- */
-		.topbar {
-			position: sticky;
-			top: .5rem;
-			z-index: 20;
-			margin-top: .75rem;
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			gap: 1rem;
-			padding: .5rem .6rem .5rem .9rem;
-			border: 1px solid var(--glass-b);
-			border-radius: 18px;
-			background: rgba(11, 15, 25, .6);
-			-webkit-backdrop-filter: blur(12px);
-			backdrop-filter: blur(12px);
-			width: calc(100% - 2rem);
-			max-width: 1240px
-		}
-
-		@media (min-width:768px) {
-			.topbar {
-				width: calc(100% - 3rem)
-			}
-		}
-
-		.brand {
-			display: inline-flex;
-			align-items: center;
-			gap: .65rem;
-			min-height: 44px;
-			text-decoration: none;
-			font-family: var(--font-d);
-			font-size: 1.3rem;
-			font-weight: 800;
-			letter-spacing: -.02em
-		}
-
-		.logo {
-			width: 38px;
-			height: 38px;
-			flex: none;
-			filter: drop-shadow(0 4px 14px rgba(139, 92, 246, .6))
-		}
-
-		/* ---------- Buttons ---------- */
-		.btn {
-			display: inline-flex;
-			align-items: center;
-			justify-content: center;
-			gap: .5rem;
-			min-height: 48px;
-			padding: 0 1.25rem;
-			border: 1.5px solid transparent;
-			border-radius: 14px;
-			font-weight: 700;
-			font-size: .96rem;
-			text-decoration: none;
-			text-align: center;
-			cursor: pointer;
-			transition: transform var(--ease), box-shadow var(--ease), background var(--ease), border-color var(--ease)
-		}
-
-		.btn svg {
-			width: 18px;
-			height: 18px;
-			flex: none
-		}
-
-		.btn-cyan {
-			background: var(--cyan);
-			color: #0B0F19;
-			box-shadow: 0 6px 24px rgba(6, 182, 212, .35)
-		}
-
-		.btn-ghost {
-			color: var(--text);
-			border-color: rgba(255, 255, 255, .3);
-			background: rgba(255, 255, 255, .06)
-		}
-
-		.btn-sm {
-			min-height: 44px;
-			padding: 0 1rem;
-			font-size: .92rem
-		}
-
-		@media (hover:hover) {
-			.btn:hover {
-				transform: translateY(-2px) scale(1.02)
-			}
-
-			.btn-cyan:hover {
-				box-shadow: 0 10px 34px rgba(6, 182, 212, .6)
-			}
-
-			.btn-ghost:hover {
-				border-color: rgba(255, 255, 255, .6);
-				background: rgba(255, 255, 255, .14)
-			}
-		}
-
-		/* ================= BENTO GRID ================= */
-		.bento {
-			display: grid;
-			grid-template-columns: repeat(12, minmax(0, 1fr));
-			gap: 1rem;
-			padding-block: 1rem 2.5rem
-		}
-
-		.bento>* {
-			grid-column: 1 / -1
-		}
-
-		.card {
-			--accent: var(--purple);
-			--glow: rgba(139, 92, 246, .5);
-			position: relative;
-			min-width: 0;
-			padding: 1.25rem;
-			overflow: hidden;
-			border: 1px solid var(--glass-b);
-			border-radius: var(--radius);
-			background: linear-gradient(145deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03));
-			-webkit-backdrop-filter: blur(12px);
-			backdrop-filter: blur(12px);
-			box-shadow: 0 8px 32px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .08);
-			transition: transform var(--ease), border-color var(--ease), box-shadow var(--ease)
-		}
-
-		@media (min-width:768px) {
-			.card {
-				padding: 1.5rem
-			}
-		}
-
-		@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-			.card {
-				background: rgba(20, 26, 42, .92)
-			}
-
-			.topbar {
-				background: rgba(11, 15, 25, .95)
-			}
-		}
-
-		@media (hover:hover) {
-			.card:hover {
-				transform: translateY(-4px) scale(1.02);
-				border-color: rgba(255, 255, 255, .4);
-				border-color: color-mix(in srgb, var(--accent) 75%, #fff 15%);
-				box-shadow: 0 18px 50px rgba(0, 0, 0, .5), 0 0 36px -4px var(--glow), inset 0 1px 0 rgba(255, 255, 255, .14);
-				z-index: 2
-			}
-		}
-
-		.c-purple {
-			--accent: var(--purple);
-			--glow: rgba(139, 92, 246, .55)
-		}
-
-		.c-cyan {
-			--accent: var(--cyan);
-			--glow: rgba(6, 182, 212, .5)
-		}
-
-		.c-emerald {
-			--accent: var(--emerald);
-			--glow: rgba(16, 185, 129, .5)
-		}
-
-		.section-label {
-			margin: 1rem 0 0;
-			padding-inline: .25rem;
-			font-family: var(--font-d);
-			font-size: .78rem;
-			font-weight: 700;
-			letter-spacing: .14em;
-			text-transform: uppercase;
-			color: var(--muted)
-		}
-
-		/* Spans */
-		@media (min-width:640px) {
-
-			.clock,
-			.preview,
-			.role,
-			.secure,
-			.sports {
-				grid-column: span 6
-			}
-
-			.role.admin {
-				grid-column: 1 / -1
-			}
-		}
-
-		@media (min-width:1024px) {
-			.hero {
-				grid-column: span 8;
-				grid-row: span 2
-			}
-
-			.clock,
-			.preview {
-				grid-column: span 4
-			}
-
-			.role,
-			.role.admin {
-				grid-column: span 4
-			}
-
-			.steps {
-				grid-column: span 7
-			}
-
-			.secure {
-				grid-column: span 5
-			}
-
-			.sports {
-				grid-column: span 5
-			}
-
-			.cta {
-				grid-column: span 7
-			}
-		}
-
-		/* ---------- Hero ---------- */
-		.hero {
-			display: flex;
-			flex-direction: column;
-			justify-content: center;
-			padding: 1.5rem 1.25rem
-		}
-
-		@media (min-width:768px) {
-			.hero {
-				padding: 2.75rem
-			}
-		}
-
-		.pitch {
-			position: absolute;
-			right: -60px;
-			bottom: -50px;
-			width: min(430px, 80%);
-			opacity: .14;
-			pointer-events: none
-		}
-
-		.hero>*:not(.pitch) {
-			position: relative
-		}
-
-		.eyebrow {
-			align-self: flex-start;
-			display: inline-flex;
-			align-items: center;
-			gap: .5rem;
-			padding: .4rem .85rem;
-			border: 1px solid rgba(16, 185, 129, .5);
-			border-radius: 999px;
-			background: rgba(16, 185, 129, .12);
-			color: var(--emerald-l);
-			font-size: .74rem;
-			font-weight: 700;
-			letter-spacing: .09em;
-			text-transform: uppercase
-		}
-
-		.pulse {
-			width: 8px;
-			height: 8px;
-			border-radius: 50%;
-			background: var(--emerald);
-			box-shadow: 0 0 0 4px rgba(16, 185, 129, .25)
-		}
-
-		h1 {
-			margin: 1.1rem 0 1rem;
-			font-family: var(--font-d);
-			font-size: clamp(2rem, 1.1rem + 4.4vw, 4.4rem);
-			line-height: 1.04;
-			letter-spacing: -.035em;
-			font-weight: 800
-		}
-
-		.grad {
-			color: #C4B5FD;
-			background: linear-gradient(95deg, #C4B5FD 0%, #A5F3FC 60%, #6EE7B7 100%);
-			-webkit-background-clip: text;
-			background-clip: text;
-			-webkit-text-fill-color: transparent
-		}
-
-		.hero-copy {
-			max-width: 520px;
-			margin: 0;
-			color: var(--muted);
-			font-size: clamp(1rem, .95rem + .35vw, 1.15rem)
-		}
-
-		.cta-row {
-			display: flex;
-			flex-wrap: wrap;
-			gap: .75rem;
-			margin-top: 1.6rem
-		}
-
-		@media (max-width:479.98px) {
-			.cta-row .btn {
-				width: 100%
-			}
-		}
-
-		.trust {
-			display: flex;
-			flex-wrap: wrap;
-			gap: .5rem 1.25rem;
-			margin: 1.5rem 0 0;
-			padding: 0;
-			list-style: none;
-			color: var(--muted);
-			font-size: .9rem
-		}
-
-		.trust li {
-			display: inline-flex;
-			align-items: center;
-			gap: .4rem
-		}
-
-		.trust svg {
-			width: 18px;
-			height: 18px;
-			color: var(--emerald);
-			flex: none
-		}
-
-		/* ---------- Clock ---------- */
-		.clock {
-			display: flex;
-			flex-direction: column;
-			justify-content: space-between;
-			gap: .75rem
-		}
-
-		.label {
-			display: inline-flex;
-			align-items: center;
-			gap: .5rem;
-			margin: 0;
-			color: var(--muted);
-			font-size: .78rem;
-			font-weight: 600;
-			letter-spacing: .1em;
-			text-transform: uppercase
-		}
-
-		.time {
-			margin: 0;
-			font-family: var(--font-d);
-			font-weight: 800;
-			font-size: clamp(3rem, 2.2rem + 3.5vw, 4.6rem);
-			line-height: 1;
-			letter-spacing: -.03em;
-			font-variant-numeric: tabular-nums;
-			color: var(--emerald);
-			text-shadow: 0 0 30px rgba(16, 185, 129, .55)
-		}
-
-		.time small {
-			margin-left: .3rem;
-			font-size: .32em;
-			letter-spacing: 0;
-			color: var(--emerald-l);
-			text-shadow: none
-		}
-
-		.hint {
-			margin: 0;
-			color: var(--muted);
-			font-size: .92rem
-		}
-
-		/* ---------- Slot preview ---------- */
-		.preview {
-			display: flex;
-			flex-direction: column;
-			gap: .9rem
-		}
-
-		.preview-title {
-			margin: 0;
-			font-family: var(--font-d);
-			font-size: 1.25rem;
-			font-weight: 700
-		}
-
-		.slots {
-			display: grid;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: .5rem
-		}
-
-		@media (min-width:400px) {
-			.slots {
-				grid-template-columns: repeat(3, minmax(0, 1fr))
-			}
-		}
-
-		@media (min-width:640px) and (max-width:1023.98px) {
-			.slots {
-				grid-template-columns: repeat(2, minmax(0, 1fr))
-			}
-		}
-
-		.slot {
-			padding: .55rem .25rem;
-			text-align: center;
-			border: 1.5px solid rgba(16, 185, 129, .7);
-			border-radius: 12px;
-			background: rgba(16, 185, 129, .08);
-			color: #A7F3D0;
-			font-size: .8rem;
-			font-weight: 700
-		}
-
-		.slot.sel {
-			background: #7C3AED;
-			border-color: var(--purple-l);
-			color: #fff;
-			box-shadow: 0 0 20px rgba(139, 92, 246, .6)
-		}
-
-		.slot.off {
-			border: 1.5px dashed rgba(255, 255, 255, .3);
-			background: transparent;
-			color: var(--muted);
-			text-decoration: line-through
-		}
-
-		.legend {
-			display: flex;
-			flex-wrap: wrap;
-			gap: .3rem .9rem;
-			margin: 0;
-			padding: 0;
-			list-style: none;
-			color: var(--muted);
-			font-size: .75rem
-		}
-
-		.legend li {
-			display: inline-flex;
-			align-items: center;
-			gap: .35rem
-		}
-
-		.legend i {
-			width: 10px;
-			height: 10px;
-			border-radius: 3px;
-			border: 2px solid var(--emerald)
-		}
-
-		.legend i.s {
-			background: #7C3AED;
-			border-color: var(--purple-l)
-		}
-
-		.legend i.o {
-			border: 1.5px dashed rgba(255, 255, 255, .5)
-		}
-
-		/* ---------- Roles ---------- */
-		.role {
-			display: flex;
-			flex-direction: column;
-			align-items: flex-start
-		}
-
-		.role::before {
-			content: "";
-			position: absolute;
-			right: -70px;
-			top: -70px;
-			width: 190px;
-			height: 190px;
-			border-radius: 50%;
-			background: var(--glow);
-			filter: blur(50px);
-			opacity: .55;
-			pointer-events: none
-		}
-
-		.icon-wrap {
-			position: relative;
-			width: 56px;
-			height: 56px;
-			display: grid;
-			place-items: center;
-			margin-bottom: 1.1rem;
-			border: 1px solid var(--glass-b);
-			border-radius: 16px;
-			background: rgba(255, 255, 255, .06);
-			color: var(--accent)
-		}
-
-		.icon-wrap svg {
-			width: 28px;
-			height: 28px
-		}
-
-		.role-tag {
-			position: relative;
-			margin-bottom: .3rem;
-			color: var(--accent);
-			font-size: .74rem;
-			font-weight: 800;
-			letter-spacing: .12em;
-			text-transform: uppercase
-		}
-
-		.role.c-purple .role-tag {
-			color: var(--purple-l)
-		}
-
-		.role.c-emerald .role-tag {
-			color: var(--emerald-l)
-		}
-
-		.role.c-cyan .role-tag {
-			color: var(--cyan-l)
-		}
-
-		.card h3 {
-			position: relative;
-			margin: 0 0 .5rem;
-			font-family: var(--font-d);
-			font-size: 1.4rem;
-			font-weight: 700;
-			letter-spacing: -.02em
-		}
-
-		.role p {
-			position: relative;
-			flex: 1;
-			margin: 0 0 1.4rem;
-			color: var(--muted);
-			font-size: .96rem
-		}
-
-		.card-link {
-			position: relative;
-			width: 100%;
-			min-height: 48px;
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			gap: .75rem;
-			padding: .75rem 1rem;
-			border-radius: 14px;
-			background: var(--accent);
-			color: #0B0F19;
-			font-weight: 700;
-			font-size: .95rem;
-			text-decoration: none;
-			transition: transform var(--ease), box-shadow var(--ease), filter var(--ease)
-		}
-
-		.role.c-purple .card-link {
-			background: var(--purple-l)
-		}
-
-		.card-link svg {
-			width: 18px;
-			height: 18px;
-			flex: none
-		}
-
-		@media (hover:hover) {
-			.card-link:hover {
-				transform: scale(1.02);
-				filter: brightness(1.1);
-				box-shadow: 0 0 24px -2px var(--glow)
-			}
-		}
-
-		/* ---------- Steps ---------- */
-		.steps-grid {
-			display: grid;
-			grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
-			gap: 1.1rem;
-			margin: 1rem 0 0;
-			padding: 0;
-			list-style: none
-		}
-
-		.steps-grid .n {
-			display: block;
-			font-family: var(--font-d);
-			font-size: clamp(2.6rem, 2rem + 2vw, 3.4rem);
-			font-weight: 800;
-			line-height: 1;
-			letter-spacing: -.04em;
-			color: var(--cyan-l);
-			text-shadow: 0 0 28px rgba(6, 182, 212, .5)
-		}
-
-		.steps-grid strong {
-			display: block;
-			margin: .4rem 0 .15rem;
-			font-size: 1.02rem
-		}
-
-		.steps-grid span.d {
-			color: var(--muted);
-			font-size: .9rem
-		}
-
-		/* ---------- Secure ---------- */
-		.checks {
-			display: grid;
-			gap: .75rem;
-			margin: 1rem 0 0;
-			padding: 0;
-			list-style: none
-		}
-
-		.checks li {
-			display: flex;
-			align-items: flex-start;
-			gap: .7rem;
-			color: var(--muted);
-			font-size: .94rem
-		}
-
-		.checks strong {
-			display: block;
-			color: var(--text);
-			font-size: 1rem
-		}
-
-		.checks .ico {
-			width: 34px;
-			height: 34px;
-			flex: none;
-			display: grid;
-			place-items: center;
-			border-radius: 10px;
-			background: rgba(16, 185, 129, .15);
-			color: var(--emerald-l)
-		}
-
-		.checks .ico svg {
-			width: 18px;
-			height: 18px
-		}
-
-		/* ---------- Sports ---------- */
-		.chips {
-			display: flex;
-			flex-wrap: wrap;
-			gap: .5rem;
-			margin: 1rem 0 0;
-			padding: 0;
-			list-style: none
-		}
-
-		.chip {
-			display: inline-flex;
-			align-items: center;
-			gap: .4rem;
-			min-height: 40px;
-			padding: 0 .9rem;
-			border: 1px solid var(--glass-b);
-			border-radius: 999px;
-			background: rgba(255, 255, 255, .06);
-			font-size: .9rem;
-			font-weight: 600;
-			transition: background var(--ease), border-color var(--ease)
-		}
-
-		@media (hover:hover) {
-			.chip:hover {
-				background: rgba(6, 182, 212, .18);
-				border-color: var(--cyan)
-			}
-		}
-
-		/* ---------- CTA ---------- */
-		.cta {
-			display: flex;
-			flex-direction: column;
-			justify-content: center;
-			background:
-					radial-gradient(70% 140% at 100% 0%, rgba(6, 182, 212, .28), transparent 60%),
-					radial-gradient(70% 140% at 0% 100%, rgba(139, 92, 246, .35), transparent 60%),
-					linear-gradient(145deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03))
-		}
-
-		.cta h3 {
-			font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.15rem);
-			line-height: 1.12
-		}
-
-		.cta p {
-			position: relative;
-			margin: 0;
-			color: var(--muted)
-		}
-
-		.cta .cta-row {
-			position: relative
-		}
-
-		/* ---------- Footer ---------- */
-		footer {
-			position: relative;
-			z-index: 1;
-			border-top: 1px solid var(--glass-b)
-		}
-
-		.foot {
-			display: flex;
-			flex-wrap: wrap;
-			align-items: center;
-			justify-content: space-between;
-			gap: .75rem 1.5rem;
-			padding-block: 1.25rem
-		}
-
-		.foot nav {
-			display: flex;
-			flex-wrap: wrap;
-			gap: .25rem 1rem
-		}
-
-		.foot nav a {
-			display: inline-flex;
-			align-items: center;
-			min-height: 44px;
-			color: var(--cyan-l);
-			font-weight: 600;
-			font-size: .92rem;
-			text-decoration: none
-		}
-
-		.foot nav a:hover {
-			text-decoration: underline
-		}
-
-		.copy {
-			width: 100%;
-			margin: 0;
-			padding-top: .9rem;
-			border-top: 1px solid var(--glass-b);
-			color: var(--muted);
-			font-size: .85rem
-		}
-
-		/* ---------- Entrance ---------- */
-		@keyframes rise {
-			from {
-				opacity: 0;
-				transform: translateY(18px)
-			}
-
-			to {
-				opacity: 1;
-				transform: none
-			}
-		}
-
-		.bento>.card {
-			animation: rise .7s ease both
-		}
-
-		.bento>.card:nth-of-type(2) {
-			animation-delay: .06s
-		}
-
-		.bento>.card:nth-of-type(3) {
-			animation-delay: .12s
-		}
-
-		.bento>.card:nth-of-type(4) {
-			animation-delay: .18s
-		}
-
-		.bento>.card:nth-of-type(5) {
-			animation-delay: .24s
-		}
-
-		@media (prefers-reduced-motion:reduce) {
-
-			*,
-			*::before,
-			*::after {
-				animation: none !important;
-				transition: none !important;
-				scroll-behavior: auto !important
-			}
-
-			.card:hover,
-			.btn:hover,
-			.card-link:hover {
-				transform: none !important
-			}
-		}
+		:root{--navy:#101827;--navy2:#172033;--line:rgba(255,255,255,.1);--tx:#F4F6FB;--mu:#AAB4CB;--pu:#7C3AED;--pu-l:#A78BFA;--lime:#B8F34A;--teal:#14B8A6;--teal-l:#5EEAD4;--r:18px;
+			--f:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--fd:"Plus Jakarta Sans","Inter",system-ui,sans-serif}
+		*,*::before,*::after{box-sizing:border-box}
+		html{scroll-behavior:smooth;scroll-padding-top:5rem;-webkit-text-size-adjust:100%}
+		body{margin:0;background:var(--navy);color:var(--tx);font:1rem/1.6 var(--f);overflow-x:hidden}
+		a{color:inherit}h1,h2,h3,p,ul,ol{margin:0}ul,ol{padding:0;list-style:none}
+		:focus-visible{outline:3px solid var(--lime);outline-offset:3px;border-radius:6px}
+		.skip{position:fixed;left:.75rem;top:-4rem;z-index:100;background:#fff;color:var(--navy);padding:.7rem 1rem;border-radius:10px;font-weight:700}.skip:focus{top:.75rem}
+		.wrap{width:min(100% - 2rem,1160px);margin-inline:auto}
+		/* header */
+		.top{position:sticky;top:0;z-index:30;background:rgba(16,24,39,.94);border-bottom:1px solid var(--line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+		.bar{display:flex;align-items:center;gap:1rem;min-height:4rem}
+		.brand{display:inline-flex;align-items:center;gap:.6rem;min-height:44px;text-decoration:none;font:800 1.25rem var(--fd);letter-spacing:-.02em}
+		.logo{width:36px;height:36px}
+		.nav{display:none;margin-left:auto;align-items:center;gap:.25rem}
+		.nav a{padding:.6rem .8rem;color:var(--mu);text-decoration:none;font-weight:500;font-size:.94rem;border-radius:8px}.nav a:hover{color:var(--tx)}
+		.nav .btn{margin-left:.5rem}
+		.burger{margin-left:auto;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--tx);cursor:pointer;display:grid;place-items:center}
+		.burger svg{width:22px;height:22px}
+		.top.open .nav{display:flex;flex-direction:column;align-items:stretch;position:absolute;left:0;right:0;top:100%;padding:.75rem 1rem 1rem;background:var(--navy);border-bottom:1px solid var(--line)}
+		.top.open .nav .btn{margin:.5rem 0 0}
+		@media(min-width:900px){.burger{display:none}.nav{display:flex}}
+		/* buttons */
+		.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:0 1.3rem;border-radius:12px;border:1.5px solid transparent;font:700 .96rem var(--f);text-decoration:none;cursor:pointer;transition:transform .2s,background .2s,border-color .2s}
+		.btn-lime{background:var(--lime);color:#101827}.btn-lime:hover{background:#c9f76f}
+		.btn-line{border-color:rgba(255,255,255,.3);color:var(--tx)}.btn-line:hover{border-color:var(--tx);background:rgba(255,255,255,.07)}
+		.btn-pu{background:var(--pu);color:#fff}.btn-pu:hover{background:#8b50f2}
+		.btn-sm{min-height:44px;padding:0 1rem;font-size:.9rem}
+		.btn:active{transform:translateY(1px)}
+		/* hero */
+		.hero{position:relative;overflow:hidden;padding:clamp(2.5rem,7vw,5.5rem) 0}
+		.pitch{position:absolute;right:-8%;top:50%;width:min(720px,90%);transform:translateY(-50%);opacity:.07;pointer-events:none}
+		.hero-grid{position:relative;display:grid;gap:2.5rem;align-items:center}
+		h1{font:800 clamp(2.4rem,1.2rem + 5vw,4.6rem)/1.02 var(--fd);letter-spacing:-.035em}
+		h1 span{display:block;color:var(--lime)}
+		.lede{max-width:46ch;margin:1.2rem 0 1.8rem;color:var(--mu);font-size:1.1rem}
+		.row{display:flex;flex-wrap:wrap;gap:.75rem}
+		.facts{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;margin-top:1.6rem;color:var(--mu);font-size:.92rem}
+		.facts li::before{content:"";display:inline-block;width:8px;height:8px;margin-right:.5rem;border-radius:50%;background:var(--teal)}
+		@media(max-width:479px){.row .btn{width:100%}}
+		@media(min-width:900px){.hero-grid{grid-template-columns:1.1fr .9fr}}
+		/* booking preview */
+		.book{background:var(--navy2);border:1px solid var(--line);border-radius:22px;padding:1.4rem;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+		.book-h{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:1rem}
+		.book-h h2{font:700 1.15rem var(--fd)}.tiny{color:var(--mu);font-size:.82rem}
+		.clock{font:800 1.6rem var(--fd);font-variant-numeric:tabular-nums;color:var(--lime);line-height:1}.clock small{font-size:.5em;margin-left:.25rem;color:var(--mu)}
+		.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+		.slot{min-height:44px;border-radius:10px;border:1.5px solid var(--teal);background:rgba(20,184,166,.1);color:var(--teal-l);font:600 .85rem var(--f);cursor:pointer;transition:background .15s,transform .15s}
+		.slot:hover{background:rgba(20,184,166,.22)}
+		.slot[aria-pressed=true]{background:var(--pu);border-color:var(--pu-l);color:#fff}
+		.slot:disabled{border:1.5px dashed rgba(255,255,255,.3);background:none;color:var(--mu);text-decoration:line-through;cursor:not-allowed}
+		.legend{display:flex;flex-wrap:wrap;gap:.3rem 1rem;margin:1rem 0 .8rem;color:var(--mu);font-size:.78rem}
+		.legend li{display:inline-flex;align-items:center;gap:.35rem}.legend i{width:11px;height:11px;border-radius:3px;border:2px solid var(--teal)}.legend .s{background:var(--pu);border-color:var(--pu-l)}.legend .b{border:1.5px dashed rgba(255,255,255,.5)}
+		.pick{min-height:1.5em;color:var(--tx);font-weight:600;font-size:.95rem}
+		/* sections */
+		section{padding:clamp(2.5rem,6vw,4.5rem) 0}
+		.sec-h{max-width:34rem;margin-bottom:2rem}
+		.sec-h h2{font:800 clamp(1.6rem,1.1rem + 2vw,2.4rem)/1.12 var(--fd);letter-spacing:-.025em}
+		.sec-h p{margin-top:.6rem;color:var(--mu)}
+		.grid{display:grid;gap:1rem}
+		@media(min-width:700px){.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}}
+		@media(min-width:1000px){.g3b{grid-template-columns:repeat(3,1fr)}}
+		.card{background:var(--navy2);border:1px solid var(--line);border-radius:var(--r);padding:1.5rem;transition:border-color .2s,transform .2s}
+		@media(hover:hover){.card:hover{border-color:rgba(255,255,255,.28);transform:translateY(-3px)}}
+		.card h3{font:700 1.25rem var(--fd);margin:.9rem 0 .4rem}.card p{color:var(--mu);font-size:.95rem}
+		.ic{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:var(--c,var(--pu));color:#fff}.ic svg{width:24px;height:24px}
+		.role{display:flex;flex-direction:column;align-items:flex-start}.role p{flex:1;margin-bottom:1.3rem}.role .btn{width:100%}
+		.r-user{--c:var(--pu)}.r-vendor{--c:#0E8F82}.r-admin{--c:#4B5BD6}
+		/* steps */
+		.steps{counter-reset:s}
+		.steps li{position:relative;padding-top:3.4rem}
+		.steps li::before{counter-increment:s;content:counter(s);position:absolute;top:0;left:0;width:2.4rem;height:2.4rem;display:grid;place-items:center;border-radius:50%;background:var(--lime);color:var(--navy);font:800 1.1rem var(--fd)}
+		@media(min-width:700px){.steps li:not(:last-child)::after{content:"";position:absolute;top:1.2rem;left:3.2rem;right:1rem;border-top:2px dashed var(--line)}}
+		.steps strong{display:block;font:700 1.1rem var(--fd);margin-bottom:.3rem}.steps span{color:var(--mu)}
+		/* features */
+		.feat{display:flex;gap:.9rem;align-items:flex-start;padding:1.1rem 0;border-top:1px solid var(--line)}
+		.feat svg{width:24px;height:24px;flex:none;color:var(--teal-l);margin-top:.15rem}
+		.feat strong{display:block;font-weight:600}.feat span{color:var(--mu);font-size:.92rem}
+		@media(min-width:700px){.feats{display:grid;grid-template-columns:repeat(2,1fr);gap:0 3rem}}
+		/* sports */
+		.sports{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem}
+		@media(min-width:700px){.sports{grid-template-columns:repeat(3,1fr)}}@media(min-width:1000px){.sports{grid-template-columns:repeat(6,1fr)}}
+		.sp{display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:1.2rem .5rem;border:1px solid var(--line);border-radius:var(--r);background:var(--navy2);font-weight:600}
+		.sp span{font-size:1.9rem;line-height:1}
+		/* demo credentials */
+		.demo .card{display:flex;flex-direction:column}
+		.demo h3{margin:.9rem 0 .15rem}.demo .rl{color:var(--mu);font-size:.88rem;margin-bottom:1rem}
+		.cred{padding:.7rem 0;border-top:1px solid var(--line)}
+		.cred small{display:block;color:var(--mu);font-size:.78rem;margin-bottom:.25rem}
+		.cred div{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+		.cred code{font:500 .9rem ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--tx);overflow-wrap:anywhere;user-select:all}
+		.cp{flex:none;min-height:44px;min-width:44px;padding:0 .8rem;border-radius:10px;border:1px solid var(--line);background:none;color:var(--tx);font:600 .82rem var(--f);cursor:pointer;transition:background .15s,border-color .15s}
+		.cp:hover{border-color:var(--lime);background:rgba(184,243,74,.08)}.cp.done{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+		.demo .both{width:100%;margin-top:.6rem}.demo .go{margin-top:.5rem;text-align:center;color:var(--teal-l);font-weight:600;font-size:.92rem;display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+		.note{margin-top:1.2rem;color:var(--mu);font-size:.85rem;max-width:60ch}
+		/* cta */
+		.cta{background:var(--pu);border-radius:26px;padding:clamp(1.8rem,5vw,3.5rem);display:grid;gap:1.4rem}
+		.cta h2{font:800 clamp(1.7rem,1.1rem + 2.4vw,2.7rem)/1.1 var(--fd);letter-spacing:-.03em}.cta p{color:#E7DEFF;margin-top:.5rem}
+		@media(min-width:800px){.cta{grid-template-columns:1fr auto;align-items:center}}
+		.cta .btn-line{border-color:rgba(255,255,255,.6)}
+		/* footer */
+		footer{border-top:1px solid var(--line);margin-top:2rem}
+		.foot{display:flex;flex-wrap:wrap;gap:.5rem 2rem;align-items:center;justify-content:space-between;padding:1.5rem 0}
+		.foot nav{display:flex;flex-wrap:wrap;gap:0 1.2rem}.foot nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--mu);text-decoration:none;font-size:.92rem}.foot nav a:hover{color:var(--tx)}
+		.copy{width:100%;padding-top:1rem;border-top:1px solid var(--line);color:var(--mu);font-size:.85rem}
+		/* one orchestrated load moment: hero only */
+		@keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+		.hero-grid>*{animation:in .7s ease both}.hero-grid>*:nth-child(2){animation-delay:.12s}
+		@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 	</style>
 </head>
-
 <body>
-
-<!-- ========== HourBook logo (reused via <use href="#hb-logo">) ========== -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-	<defs>
-		<linearGradient id="hbGrad" x1="0" y1="0" x2="1" y2="1">
-			<stop offset="0" stop-color="#6366F1" />
-			<stop offset="1" stop-color="#7C3AED" />
-		</linearGradient>
-		<symbol id="hb-logo" viewBox="0 0 48 48">
-			<rect width="48" height="48" rx="13" fill="url(#hbGrad)" />
-			<rect x="9" y="9" width="30" height="30" rx="6" fill="none" stroke="#fff" stroke-opacity=".55"
-				  stroke-width="2" />
-			<line x1="24" y1="9" x2="24" y2="39" stroke="#fff" stroke-opacity=".55" stroke-width="2" />
-			<circle cx="24" cy="24" r="9" fill="#312E81" stroke="#fff" stroke-width="2.4" />
-			<path d="M24 24v-6M24 24l4.5 3" stroke="#5EEAD4" stroke-width="2.4" stroke-linecap="round"
-				  stroke-linejoin="round" />
-			<circle cx="24" cy="24" r="1.7" fill="#fff" />
-		</symbol>
-	</defs>
-</svg>
-
-<div class="bg" aria-hidden="true">
-	<span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
-</div>
-
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+	<linearGradient id="hbGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C3AED"/><stop offset="1" stop-color="#5B21B6"/></linearGradient>
+	<symbol id="hb-logo" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="url(#hbGrad)"/><rect x="9" y="9" width="30" height="30" rx="6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/><line x1="24" y1="9" x2="24" y2="39" stroke="#fff" stroke-opacity=".55" stroke-width="2"/><circle cx="24" cy="24" r="9" fill="#101827" stroke="#fff" stroke-width="2.4"/><path d="M24 24v-6M24 24l4.5 3" stroke="#B8F34A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="24" r="1.7" fill="#fff"/></symbol>
+</defs></svg>
 <a class="skip" href="#main">Skip to main content</a>
 
-<!-- ================= TOP BAR ================= -->
-<header class="topbar">
-	<a class="brand" th:href="@{/}" href="/" aria-label="HourBook home">
-		<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><use href="#hb-logo" /></svg>
-		<span>HourBook</span>
-	</a>
-	<a class="btn btn-cyan btn-sm" th:href="@{/user/login}" href="/user/login">Sign in</a>
+<header class="top" id="top">
+	<div class="wrap bar">
+		<a class="brand" th:href="@{/}" href="/" aria-label="HourBook home"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><use href="#hb-logo"/></svg><span>HourBook</span></a>
+		<button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+		<nav class="nav" id="nav" aria-label="Primary">
+			<a href="#how">How it works</a><a href="#roles">Who it's for</a><a href="#sports">Sports</a>
+			<a class="btn btn-line btn-sm" th:href="@{/user/login}" href="/user/login">Sign in</a>
+			<a class="btn btn-lime btn-sm" th:href="@{/user/register}" href="/user/register">Create account</a>
+		</nav>
+	</div>
 </header>
 
-<main id="main" class="shell">
-
-	<div class="bento">
-
-		<!-- ===== Hero (large tile) ===== -->
-		<section class="card hero c-purple" aria-labelledby="hero-title">
-
-			<svg class="pitch" viewBox="0 0 200 130" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true">
-				<rect x="4" y="4" width="192" height="122" rx="8" />
-				<line x1="100" y1="4" x2="100" y2="126" />
-				<circle cx="100" cy="65" r="22" />
-				<rect x="4" y="38" width="30" height="54" />
-				<rect x="166" y="38" width="30" height="54" />
-			</svg>
-
-			<div class="eyebrow"><span class="pulse" aria-hidden="true"></span>Every hour is game time</div>
-
-			<h1 id="hero-title"><span class="grad">Book Your Game.</span><br>Own Your Hour.</h1>
-
-			<p class="hero-copy">Find your ground, pick your time, and get in the game. HourBook brings players and
-				sports-ground owners together in one place.</p>
-
-			<div class="cta-row">
-				<a class="btn btn-cyan" th:href="@{/user/login}" href="/user/login">
-					Find a ground
-					<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-						<path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2"
-							  stroke-linecap="round" stroke-linejoin="round" />
-					</svg>
-				</a>
-				<a class="btn btn-ghost" th:href="@{/vendor/login}" href="/vendor/login">List your ground</a>
+<main id="main">
+	<section class="hero" aria-labelledby="hero-title">
+		<svg class="pitch" viewBox="0 0 200 130" fill="none" stroke="#fff" stroke-width="1.5" aria-hidden="true"><rect x="4" y="4" width="192" height="122" rx="8"/><line x1="100" y1="4" x2="100" y2="126"/><circle cx="100" cy="65" r="22"/><rect x="4" y="38" width="30" height="54"/><rect x="166" y="38" width="30" height="54"/></svg>
+		<div class="wrap hero-grid">
+			<div>
+				<h1 id="hero-title">Book your game.<span>Own your hour.</span></h1>
+				<p class="lede">Find a sports ground, pick an hourly slot and pay securely. HourBook connects players with ground owners in one place.</p>
+				<div class="row">
+					<a class="btn btn-lime" th:href="@{/user/login}" href="/user/login">Find a ground</a>
+					<a class="btn btn-line" th:href="@{/vendor/login}" href="/vendor/login">List your ground</a>
+				</div>
+				<ul class="facts"><li>Hourly slots</li><li>Razorpay payments</li><li>OTP-verified accounts</li></ul>
 			</div>
-
-			<ul class="trust">
-				<li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-					<path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.4"
-						  stroke-linecap="round" stroke-linejoin="round" />
-				</svg>Hourly slots</li>
-				<li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-					<path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.4"
-						  stroke-linecap="round" stroke-linejoin="round" />
-				</svg>Secure Razorpay payments</li>
-				<li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-					<path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.4"
-						  stroke-linecap="round" stroke-linejoin="round" />
-				</svg>OTP-verified accounts</li>
-			</ul>
-		</section>
-
-		<!-- ===== Live clock tile ===== -->
-		<aside class="card clock c-emerald" aria-label="Current local time">
-			<p class="label"><span class="pulse" aria-hidden="true"></span>Local time</p>
-			<p class="time">
-				<time id="clock" datetime="00:00"><span id="clock-time">--:--</span><small
-						id="clock-period"></small></time>
-			</p>
-			<p class="hint">Your next game starts here.</p>
-		</aside>
-
-		<!-- ===== Slot preview tile ===== -->
-		<aside class="card preview c-cyan" aria-label="Sample slot booking preview">
-			<p class="label">Sample preview</p>
-			<p class="preview-title">Pick your hour</p>
-
-			<div class="slots" aria-hidden="true">
-				<div class="slot">06:00 AM</div>
-				<div class="slot off">07:00 AM</div>
-				<div class="slot">08:00 AM</div>
-				<div class="slot">05:00 PM</div>
-				<div class="slot sel">06:00 PM</div>
-				<div class="slot">07:00 PM</div>
+			<div class="book" role="group" aria-label="Sample slot booking preview">
+				<div class="book-h">
+					<div><h2>Pick your hour</h2><p class="tiny">Sample preview. Sign in to book real slots.</p></div>
+					<p class="clock" aria-label="Your local time"><time id="clock" datetime="00:00"><span id="clock-time">--:--</span><small id="clock-period"></small></time></p>
+				</div>
+				<div class="slots">
+					<button class="slot" type="button" aria-pressed="false">6:00 AM</button>
+					<button class="slot" type="button" disabled aria-label="7:00 AM, booked">7:00 AM</button>
+					<button class="slot" type="button" aria-pressed="false">8:00 AM</button>
+					<button class="slot" type="button" aria-pressed="false">5:00 PM</button>
+					<button class="slot" type="button" aria-pressed="true">6:00 PM</button>
+					<button class="slot" type="button" aria-pressed="false">7:00 PM</button>
+				</div>
+				<ul class="legend" aria-label="Legend"><li><i></i>Available</li><li><i class="s"></i>Selected</li><li><i class="b"></i>Booked</li></ul>
+				<p class="pick" id="pick" aria-live="polite">Selected: 6:00 PM</p>
 			</div>
+		</div>
+	</section>
 
-			<ul class="legend" aria-label="Legend">
-				<li><i></i>Available</li>
-				<li><i class="s"></i>Selected</li>
-				<li><i class="o"></i>Booked</li>
-			</ul>
-		</aside>
+	<section id="how" aria-labelledby="how-t"><div class="wrap">
+		<div class="sec-h"><h2 id="how-t">From search to game time in three steps</h2></div>
+		<ol class="grid g3 steps">
+			<li><strong>Find your ground</strong><span>Browse by location, sport and price per hour.</span></li>
+			<li><strong>Choose your hour</strong><span>Pick a date and see which slots are free.</span></li>
+			<li><strong>Pay and play</strong><span>Confirm with a secure payment and show up.</span></li>
+		</ol>
+	</div></section>
 
-		<!-- ===== Roles ===== -->
-		<h2 class="section-label" id="choose-role">Choose your space</h2>
+	<section id="roles" aria-labelledby="roles-t"><div class="wrap">
+		<div class="sec-h"><h2 id="roles-t">Choose your space</h2><p>One platform with a dedicated login for each role.</p></div>
+		<div class="grid g3">
+			<article class="card role r-user"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.7-4 3.2-6 7.5-6s6.8 2 7.5 6"/></svg></div>
+				<h3>Player</h3><p>Discover sports grounds, find a convenient slot and keep your bookings organised.</p>
+				<a class="btn btn-pu" th:href="@{/user/login}" href="/user/login">Enter as a user</a></article>
+			<article class="card role r-vendor"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10 5 4h14l2 6"/><path d="M4 10v10h16V10M9 20v-6h6v6"/></svg></div>
+				<h3>Ground vendor</h3><p>Manage your sports grounds, maintain your listings and keep track of bookings.</p>
+				<a class="btn btn-line" th:href="@{/vendor/login}" href="/vendor/login">Enter as a vendor</a></article>
+			<article class="card role r-admin"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></div>
+				<h3>Administrator</h3><p>Oversee platform activity and manage users, vendors, grounds and verification.</p>
+				<a class="btn btn-line" th:href="@{/admin/login}" href="/admin/login">Enter as admin</a></article>
+		</div>
+	</div></section>
 
-		<article class="card role user c-purple">
-			<div class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none">
-				<circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8" />
-				<path d="M4.5 20c.7-4 3.2-6 7.5-6s6.8 2 7.5 6" stroke="currentColor" stroke-width="1.8"
-					  stroke-linecap="round" />
-			</svg></div>
-			<span class="role-tag">For players</span>
-			<h3>Player / User</h3>
-			<p>Discover sports grounds, find a convenient slot, and keep your bookings organised.</p>
-			<a class="card-link" th:href="@{/user/login}" href="/user/login"><span>Enter as a user</span><svg
-					viewBox="0 0 24 24" fill="none" aria-hidden="true">
-				<path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-					  stroke-linejoin="round" />
-			</svg></a>
-		</article>
+	<section aria-labelledby="feat-t"><div class="wrap">
+		<div class="sec-h"><h2 id="feat-t">Built for game time</h2></div>
+		<ul class="feats">
+			<li class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><p><strong>Easy ground discovery</strong><span>Search grounds by location, sport and price.</span></p></li>
+			<li class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><p><strong>Hourly booking</strong><span>Reserve exactly the hour you need.</span></p></li>
+			<li class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><p><strong>Secure Razorpay payments</strong><span>Your booking is confirmed once payment is verified.</span></p></li>
+			<li class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg><p><strong>OTP-verified accounts</strong><span>Email verification at registration.</span></p></li>
+			<li class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><p><strong>Booking management</strong><span>Track status and cancel when plans change.</span></p></li>
+			<li class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 5 4h14l2 6"/><path d="M4 10v10h16V10"/></svg><p><strong>Vendor ground management</strong><span>List and maintain your grounds in a vendor dashboard.</span></p></li>
+		</ul>
+	</div></section>
 
-		<article class="card role vendor c-cyan">
-			<div class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none">
-				<path d="M3 10 5 4h14l2 6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
-				<path d="M4 10v10h16V10M9 20v-6h6v6" stroke="currentColor" stroke-width="1.8"
-					  stroke-linejoin="round" />
-				<path d="M3 10c0 2 3 2.5 4 0 1 2.5 4 2 5 0 1 2 4 2.5 5 0 1 2 4 2 4 0" stroke="currentColor"
-					  stroke-width="1.8" stroke-linejoin="round" />
-			</svg></div>
-			<span class="role-tag">For ground partners</span>
-			<h3>Ground Vendor</h3>
-			<p>Manage your sports grounds, maintain your listings, and keep track of bookings.</p>
-			<a class="card-link" th:href="@{/vendor/login}" href="/vendor/login"><span>Enter as a
-						vendor</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-				<path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-					  stroke-linejoin="round" />
-			</svg></a>
-		</article>
+	<section id="sports" aria-labelledby="sp-t"><div class="wrap">
+		<div class="sec-h"><h2 id="sp-t">Play what you love</h2></div>
+		<ul class="sports">
+			<li class="sp"><span aria-hidden="true">⚽</span>Football</li><li class="sp"><span aria-hidden="true">🏏</span>Cricket</li><li class="sp"><span aria-hidden="true">🏸</span>Badminton</li>
+			<li class="sp"><span aria-hidden="true">🎾</span>Tennis</li><li class="sp"><span aria-hidden="true">🏀</span>Basketball</li><li class="sp"><span aria-hidden="true">🏐</span>Volleyball</li>
+		</ul>
+	</div></section>
 
-		<article class="card role admin c-emerald">
-			<div class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none">
-				<path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z" stroke="currentColor"
-					  stroke-width="1.8" stroke-linejoin="round" />
-				<path d="m8.5 12 2.2 2.2 4.8-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-					  stroke-linejoin="round" />
-			</svg></div>
-			<span class="role-tag">Platform control</span>
-			<h3>Administrator</h3>
-			<p>Oversee platform activity and manage users, vendors, grounds, and verification workflows.</p>
-			<a class="card-link" th:href="@{/admin/login}" href="/admin/login"><span>Enter as admin</span><svg
-					viewBox="0 0 24 24" fill="none" aria-hidden="true">
-				<path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-					  stroke-linejoin="round" />
-			</svg></a>
-		</article>
+	<section class="demo" id="demo" aria-labelledby="demo-t"><div class="wrap">
+		<div class="sec-h"><h2 id="demo-t">Explore HourBook with Demo Accounts</h2><p>Try the platform using these demo accounts and explore different user roles.</p></div>
+		<div class="grid g3">
+			<article class="card r-admin"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></div>
+				<h3>Admin</h3><p class="rl">Role: Administrator</p>
+				<div class="cred"><small>Email</small><div><code>admin@hourbook.com</code><button class="cp" type="button" data-copy="admin@hourbook.com" aria-label="Copy admin email">Copy</button></div></div>
+				<div class="cred"><small>Password</small><div><code>admin@123</code><button class="cp" type="button" data-copy="admin@123" aria-label="Copy admin password">Copy</button></div></div>
+				<button class="btn btn-line both" type="button" data-copy="Email: admin@hourbook.com&#10;Password: admin@123" aria-label="Copy complete admin credentials">Copy email and password</button>
+				<a class="go" th:href="@{/admin/login}" href="/admin/login">Go to admin login</a></article>
+			<article class="card r-user"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.7-4 3.2-6 7.5-6s6.8 2 7.5 6"/></svg></div>
+				<h3>User</h3><p class="rl">Role: User</p>
+				<div class="cred"><small>Email</small><div><code>demo.user@example.com</code><button class="cp" type="button" data-copy="demo.user@example.com" aria-label="Copy user email">Copy</button></div></div>
+				<div class="cred"><small>Password</small><div><code>HourBook@User2026</code><button class="cp" type="button" data-copy="HourBook@User2026" aria-label="Copy user password">Copy</button></div></div>
+				<button class="btn btn-line both" type="button" data-copy="Email: demo.user@example.com&#10;Password: HourBook@User2026" aria-label="Copy complete user credentials">Copy email and password</button>
+				<a class="go" th:href="@{/user/login}" href="/user/login">Go to user login</a></article>
+			<article class="card r-vendor"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10 5 4h14l2 6"/><path d="M4 10v10h16V10M9 20v-6h6v6"/></svg></div>
+				<h3>Vendor</h3><p class="rl">Role: Vendor</p>
+				<div class="cred"><small>Email</small><div><code>demo.vendor@example.com</code><button class="cp" type="button" data-copy="demo.vendor@example.com" aria-label="Copy vendor email">Copy</button></div></div>
+				<div class="cred"><small>Password</small><div><code>HourBook@Vendor2026</code><button class="cp" type="button" data-copy="HourBook@Vendor2026" aria-label="Copy vendor password">Copy</button></div></div>
+				<button class="btn btn-line both" type="button" data-copy="Email: demo.vendor@example.com&#10;Password: HourBook@Vendor2026" aria-label="Copy complete vendor credentials">Copy email and password</button>
+				<a class="go" th:href="@{/vendor/login}" href="/vendor/login">Go to vendor login</a></article>
+		</div>
+		<p class="note">These are shared demo accounts for exploring the platform. Please do not enter personal information.</p>
+		<p class="tiny" id="copy-status" role="status" aria-live="polite" style="min-height:1.4em;margin-top:.4rem;color:var(--lime)"></p>
+	</div></section>
 
-		<!-- ===== Why HourBook ===== -->
-		<h2 class="section-label">Built for game time</h2>
-
-		<section class="card steps c-cyan" aria-labelledby="steps-title">
-			<h3 id="steps-title">Three steps to game time</h3>
-			<ol class="steps-grid">
-				<li>
-					<span class="n" aria-hidden="true">01</span>
-					<strong>Find your ground</strong>
-					<span class="d">Browse by location, sport and price per hour.</span>
-				</li>
-				<li>
-					<span class="n" aria-hidden="true">02</span>
-					<strong>Choose your hour</strong>
-					<span class="d">Pick a date and see which slots are free.</span>
-				</li>
-				<li>
-					<span class="n" aria-hidden="true">03</span>
-					<strong>Pay &amp; play</strong>
-					<span class="d">Confirm with a secure payment and show up.</span>
-				</li>
-			</ol>
-		</section>
-
-		<section class="card secure c-emerald" aria-labelledby="secure-title">
-			<h3 id="secure-title">Safe by design</h3>
-			<ul class="checks">
-				<li>
-						<span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none">
-								<rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor"
-									  stroke-width="1.8" />
-								<path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.8"
-									  stroke-linecap="round" />
-							</svg></span>
-					<span><strong>Razorpay payments</strong>Booking confirmed once payment is verified.</span>
-				</li>
-				<li>
-						<span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none">
-								<path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z" stroke="currentColor"
-									  stroke-width="1.8" stroke-linejoin="round" />
-								<path d="m8.5 12 2.2 2.2 4.8-5" stroke="currentColor" stroke-width="1.8"
-									  stroke-linecap="round" stroke-linejoin="round" />
-							</svg></span>
-					<span><strong>OTP-verified accounts</strong>Email verification at registration.</span>
-				</li>
-				<li>
-						<span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none">
-								<rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor"
-									  stroke-width="1.8" />
-								<path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="1.8"
-									  stroke-linecap="round" />
-							</svg></span>
-					<span><strong>Manage bookings</strong>Track status and cancel when plans change.</span>
-				</li>
-			</ul>
-		</section>
-
-		<section class="card sports c-purple" aria-labelledby="sports-title">
-			<h3 id="sports-title">Play what you love</h3>
-			<ul class="chips">
-				<li class="chip">⚽ Football</li>
-				<li class="chip">🏏 Cricket</li>
-				<li class="chip">🏸 Badminton</li>
-				<li class="chip">🎾 Tennis</li>
-				<li class="chip">🏀 Basketball</li>
-				<li class="chip">🏐 Volleyball</li>
-			</ul>
-		</section>
-
-		<section class="card cta c-cyan" aria-labelledby="cta-title">
-			<h3 id="cta-title">Your next game is one hour away.</h3>
-			<p>Join HourBook and turn free time into game time.</p>
-			<div class="cta-row">
-				<a class="btn btn-cyan" th:href="@{/user/register}" href="/user/register">Create free account</a>
-				<a class="btn btn-ghost" th:href="@{/user/login}" href="/user/login">Sign in</a>
-			</div>
-		</section>
-
-	</div>
-
+	<section aria-labelledby="cta-t"><div class="wrap">
+		<div class="cta"><div><h2 id="cta-t">Your next game is one hour away.</h2><p>Join HourBook and turn free time into game time.</p></div>
+			<div class="row"><a class="btn btn-lime" th:href="@{/user/register}" href="/user/register">Create free account</a><a class="btn btn-line" th:href="@{/user/login}" href="/user/login">Sign in</a></div></div>
+	</div></section>
 </main>
 
-<!-- ================= FOOTER ================= -->
-<footer>
-	<div class="shell foot">
-		<a class="brand" th:href="@{/}" href="/" aria-label="HourBook home">
-			<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><use href="#hb-logo" /></svg>
-			<span>HourBook</span>
-		</a>
-
-		<nav aria-label="Footer">
-			<a th:href="@{/user/login}" href="/user/login">Player login</a>
-			<a th:href="@{/vendor/login}" href="/vendor/login">Vendor login</a>
-			<a th:href="@{/admin/login}" href="/admin/login">Admin login</a>
-		</nav>
-
-		<p class="copy">© <span id="year">2026</span> HourBook. All rights reserved.</p>
-	</div>
-</footer>
+<footer><div class="wrap foot">
+	<a class="brand" th:href="@{/}" href="/" aria-label="HourBook home"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><use href="#hb-logo"/></svg><span>HourBook</span></a>
+	<nav aria-label="Footer"><a th:href="@{/user/login}" href="/user/login">Player login</a><a th:href="@{/vendor/login}" href="/vendor/login">Vendor login</a><a th:href="@{/admin/login}" href="/admin/login">Admin login</a><a href="#top">Back to top</a></nav>
+	<p class="copy">© <span id="year">2026</span> HourBook. All rights reserved.</p>
+</div></footer>
 
 <script>
-	(function () {
-
-		document.getElementById("year").textContent = new Date().getFullYear();
-
-		/* Live local clock */
-		var clock = document.getElementById("clock");
-		var time = document.getElementById("clock-time");
-		var period = document.getElementById("clock-period");
-
-		function tick() {
-			var d = new Date();
-			var h = d.getHours();
-			var m = d.getMinutes();
-			var ampm = h >= 12 ? "PM" : "AM";
-			h = h % 12 || 12;
-			time.textContent = h + ":" + (m < 10 ? "0" : "") + m;
-			period.textContent = ampm;
-			clock.setAttribute("datetime", d.toTimeString().slice(0, 5));
-		}
-
-		tick();
-		setInterval(tick, 1000);
-
+	(function(){
+		document.getElementById("year").textContent=new Date().getFullYear();
+		var clock=document.getElementById("clock"),t=document.getElementById("clock-time"),p=document.getElementById("clock-period");
+		function tick(){var d=new Date(),h=d.getHours(),m=d.getMinutes();p.textContent=h>=12?"PM":"AM";h=h%12||12;t.textContent=h+":"+(m<10?"0":"")+m;clock.setAttribute("datetime",d.toTimeString().slice(0,5))}
+		tick();setInterval(tick,1000);
+		var top=document.getElementById("top"),b=document.getElementById("burger");
+		function menu(o){top.classList.toggle("open",o);b.setAttribute("aria-expanded",String(o));b.setAttribute("aria-label",o?"Close menu":"Open menu")}
+		b.addEventListener("click",function(){menu(!top.classList.contains("open"))});
+		document.getElementById("nav").addEventListener("click",function(e){if(e.target.closest("a"))menu(false)});
+		document.addEventListener("keydown",function(e){if(e.key==="Escape"&&top.classList.contains("open")){menu(false);b.focus()}});
+		var slots=document.querySelectorAll(".slot:not(:disabled)"),pick=document.getElementById("pick");
+		slots.forEach(function(s){s.addEventListener("click",function(){slots.forEach(function(o){o.setAttribute("aria-pressed","false")});s.setAttribute("aria-pressed","true");pick.textContent="Selected: "+s.textContent})});
+		var st=document.getElementById("copy-status"),tm;
+		function legacy(v){var a=document.createElement("textarea");a.value=v;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}document.body.removeChild(a);return ok}
+		function copy(v){if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(v).then(function(){return true},function(){return legacy(v)})}return Promise.resolve(legacy(v))}
+		document.querySelectorAll("[data-copy]").forEach(function(b){var label=b.textContent;b.addEventListener("click",function(){copy(b.getAttribute("data-copy")).then(function(ok){
+			b.textContent=ok?"Copied!":"Copy failed";b.classList.toggle("done",ok);st.textContent=ok?"Copied to clipboard":"Could not copy. Select the text and copy it manually.";
+			clearTimeout(tm);setTimeout(function(){b.textContent=label;b.classList.remove("done")},1600);tm=setTimeout(function(){st.textContent=""},2500)})})});
 	})();
 </script>
 </body>
-
 </html>

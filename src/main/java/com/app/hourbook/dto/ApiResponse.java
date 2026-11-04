@@ -1,7 +1,4 @@
 package com.app.hourbook.dto;
-
-;
-
 public record ApiResponse<T>(
         boolean success,
         String message,

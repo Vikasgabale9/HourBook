@@ -82,9 +82,9 @@ public class UserBookingServiceImpl implements UserBookingService {
         if (slotDuration > totalMinutes) {
             throw new IllegalArgumentException(
                     "Slot duration (" + slotDuration
-                    + " minutes) exceeds the ground's operating window ("
-                    + totalMinutes
-                    + " minutes). Update the ground's slot duration."
+                            + " minutes) exceeds the ground's operating window ("
+                            + totalMinutes
+                            + " minutes). Update the ground's slot duration."
             );
         }
 
@@ -112,14 +112,14 @@ public class UserBookingServiceImpl implements UserBookingService {
             boolean booked = existingBookings.stream()
                     .anyMatch(existing ->
                             existing.getStartTime() != null
-                            && existing.getEndTime() != null
-                            && slotStart.isBefore(existing.getEndTime())
-                            && slotEnd.isAfter(existing.getStartTime())
+                                    && existing.getEndTime() != null
+                                    && slotStart.isBefore(existing.getEndTime())
+                                    && slotEnd.isAfter(existing.getStartTime())
                     );
 
             boolean pastSlot =
                     bookingDate.equals(today)
-                    && !slotStart.isAfter(now);
+                            && !slotStart.isAfter(now);
 
             BookingSlotDto slot = new BookingSlotDto();
             slot.setStartTime(slotStart);
@@ -130,7 +130,7 @@ public class UserBookingServiceImpl implements UserBookingService {
         }
 
         return slots;
-    } 	
+    }
 
     // =========================================
     // Create Booking
@@ -318,7 +318,7 @@ public class UserBookingServiceImpl implements UserBookingService {
             Integer bookingId,
             Integer userId) {
 
-        Booking booking = bookingRepository.findById(bookingId)
+        Booking booking = bookingRepository.findByIdForUpdate(bookingId)
                 .orElseThrow(() ->
                         new IllegalArgumentException("Booking not found")
                 );
@@ -355,7 +355,7 @@ public class UserBookingServiceImpl implements UserBookingService {
 
             throw new IllegalStateException(
                     "Payment order already exists for this booking. "
-                    + "Please continue with the existing payment."
+                            + "Please continue with the existing payment."
             );
         }
 
@@ -410,7 +410,7 @@ public class UserBookingServiceImpl implements UserBookingService {
             );
         }
 
-        Booking booking = bookingRepository.findById(bookingId)
+        Booking booking = bookingRepository.findByIdForUpdate(bookingId)
                 .orElseThrow(() ->
                         new IllegalArgumentException("Booking not found")
                 );
@@ -429,20 +429,7 @@ public class UserBookingServiceImpl implements UserBookingService {
             );
         }
 
-        if (booking.getRazorpayPaymentId() != null
-                && !booking.getRazorpayPaymentId().isBlank()) {
-
-            throw new IllegalStateException(
-                    "Payment already completed"
-            );
-        }
-
-        if (booking.getStatus() != BookingStatus.PENDING) {
-            throw new IllegalStateException(
-                    "Only pending bookings can be confirmed by payment"
-            );
-        }
-
+        // Verify the signature before making any state change.
         boolean verified = paymentService.verifyPayment(
                 razorpayOrderId,
                 razorpayPaymentId,
@@ -450,15 +437,36 @@ public class UserBookingServiceImpl implements UserBookingService {
         );
 
         if (!verified) {
-            booking.setPaymentStatus(PaymentStatus.FAILED);
-            bookingRepository.save(booking);
+            // A bad/late callback must never downgrade an already-paid booking.
+            if (booking.getPaymentStatus() != PaymentStatus.PAID
+                    && booking.getStatus() == BookingStatus.PENDING
+                    && booking.getPaymentStatus() != PaymentStatus.EXPIRED) {
+                booking.setPaymentStatus(PaymentStatus.FAILED);
+                bookingRepository.save(booking);
+            }
 
-            /*
-             * Do not throw here after saving FAILED in the same
-             * transaction: a RuntimeException would roll back that
-             * status update. Return false so the update can commit.
-             */
+            // Return normally so the FAILED state, if changed, can commit.
             return false;
+        }
+
+        // Webhook may have confirmed this exact payment before this callback.
+        if (booking.getPaymentStatus() == PaymentStatus.PAID) {
+            if (razorpayPaymentId.equals(booking.getRazorpayPaymentId())) {
+                return true;
+            }
+
+            throw new IllegalStateException(
+                    "A different payment has already been recorded for this booking"
+            );
+        }
+
+        // A valid signature does not authorize reopening a cancelled or expired booking.
+        if (booking.getStatus() != BookingStatus.PENDING
+                || booking.getPaymentStatus() == PaymentStatus.EXPIRED) {
+            throw new IllegalStateException(
+                    "This booking is no longer eligible for payment confirmation. "
+                            + "Contact support if your payment was deducted."
+            );
         }
 
         booking.setRazorpayPaymentId(razorpayPaymentId);
@@ -475,23 +483,23 @@ public class UserBookingServiceImpl implements UserBookingService {
     // Get User Bookings
     // =========================================
 
- // =========================================
- // Get User Bookings
- // =========================================
+    // =========================================
+    // Get User Bookings
+    // =========================================
 
- @Override
- @Transactional(readOnly = true)
- public List<Booking> getUserBookings(Integer userId) {
+    @Override
+    @Transactional(readOnly = true)
+    public List<Booking> getUserBookings(Integer userId) {
 
-     List<Booking> bookings = bookingRepository
-             .findByUser_IdOrderByBookingDateDescStartTimeDesc(userId);
+        List<Booking> bookings = bookingRepository
+                .findByUser_IdOrderByBookingDateDescStartTimeDesc(userId);
 
-     bookings.forEach(booking -> {
-         Hibernate.initialize(booking.getGround());
-     });
+        bookings.forEach(booking -> {
+            Hibernate.initialize(booking.getGround());
+        });
 
-     return bookings;
- }
+        return bookings;
+    }
 
     // =========================================
     // Cancel Booking
@@ -503,7 +511,7 @@ public class UserBookingServiceImpl implements UserBookingService {
             Integer bookingId,
             Integer userId) {
 
-        Booking booking = bookingRepository.findById(bookingId)
+        Booking booking = bookingRepository.findByIdForUpdate(bookingId)
                 .orElseThrow(() ->
                         new IllegalArgumentException("Booking not found")
                 );
@@ -527,6 +535,10 @@ public class UserBookingServiceImpl implements UserBookingService {
         }
 
         booking.setStatus(BookingStatus.CANCELLED);
+
+        // No-refund policy: retain PAID if the booking was already paid.
+        // Cancellation does not initiate a Razorpay refund.
+
         bookingRepository.save(booking);
     }
 
