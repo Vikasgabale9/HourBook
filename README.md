@@ -1,237 +1,258 @@
-# HourBook – Sports Ground Booking Platform
+<div align="center">
 
-HourBook is a Java/Spring Boot web application for discovering sports grounds and managing hourly reservations. It provides separate workflows for users, vendors, and administrators, with server-side booking validation, JWT-secured REST APIs, session-protected web dashboards, vendor KYC, and Razorpay payment verification.
+# HourBook — Sports Ground Booking Platform
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Java-17-orange?logo=openjdk" alt="Java 17" />
-  <img src="https://img.shields.io/badge/Spring%20Boot-3.5.x-brightgreen?logo=springboot" alt="Spring Boot" />
-  <img src="https://img.shields.io/badge/Database-MySQL-blue?logo=mysql" alt="MySQL" />
-  <img src="https://img.shields.io/badge/Cloud-AWS-orange?logo=amazonaws" alt="AWS" />
+**Discover sports grounds. Check availability. Book hourly slots. Pay securely.**
+
+A Java and Spring Boot application for managing sports-ground reservations through dedicated User, Vendor, and Admin workflows.
+
+<p>
+  <a href="https://hourbook.vikasgabale.in"><img src="https://img.shields.io/badge/AWS-Live%20Deployment-orange?logo=amazonaws" alt="AWS deployment"></a>
+  <a href="https://hourbook.onrender.com"><img src="https://img.shields.io/badge/Render-Deployment-46E3B7?logo=render&logoColor=black" alt="Render deployment"></a>
+  <img src="https://img.shields.io/badge/Java-17-orange?logo=openjdk" alt="Java 17">
+  <img src="https://img.shields.io/badge/Spring%20Boot-3.5.x-brightgreen?logo=springboot" alt="Spring Boot 3.5">
+  <img src="https://img.shields.io/badge/Database-MySQL-blue?logo=mysql" alt="MySQL">
+  <img src="https://img.shields.io/badge/Build-Maven-C71A36?logo=apachemaven" alt="Maven">
 </p>
+
+<p>
+  <a href="https://github.com/Vikasgabale9/HourBook">Source Code</a> ·
+  <a href="https://hourbook.vikasgabale.in">AWS Application</a> ·
+  <a href="https://hourbook.onrender.com">Render Application</a> ·
+  <a href="https://www.youtube.com/shorts/nSrliG1GJw8">Demo Video</a>
+</p>
+
+</div>
+
+---
+
+## Project Overview
+
+HourBook is a sports-ground booking platform designed to bring players, ground owners, and administrators into one application. Users can discover grounds, review details and availability, reserve hourly slots, and complete payments. Vendors can manage their grounds and bookings, while administrators oversee platform activity and vendor verification.
+
+The project focuses on backend fundamentals that matter in a booking system: role-based access, server-side slot validation, persistence, and payment verification.
 
 ## Live Deployments
 
-| Platform | Application URL |
+| Environment | URL |
 |---|---|
-| **AWS deployment** | [https://hourbook.vikasgabale.in](https://hourbook.vikasgabale.in) |
-| **Render deployment** | [https://hourbook.onrender.com](https://hourbook.onrender.com) |
+| AWS | [https://hourbook.vikasgabale.in](https://hourbook.vikasgabale.in) |
+| Render | [https://hourbook.onrender.com](https://hourbook.onrender.com) |
 
-- **GitHub repository:** [Vikasgabale9/HourBook](https://github.com/Vikasgabale9/HourBook)
-- **Developer:** [Vikas Gabale](https://github.com/Vikasgabale9)
-- **Portfolio:** [vikasgabale.github.io/Portfolio](https://vikasgabale9.github.io/Portfolio/)
+> These are separate deployments. They may have different databases, environment variables, and third-party service configurations. Availability and enabled features depend on each environment.
 
-> AWS and Render are separate deployment environments and may use different databases, environment variables, and external-service configurations. Availability depends on the respective deployment and its external services.
+## Demo
 
-## Project Demo
+<div align="center">
 
-**Local demo video:** [Watch or download the HourBook demo](docs/videos/hourbook-demo.mp4)
+[![Watch the HourBook demo](https://img.youtube.com/vi/nSrliG1GJw8/hqdefault.jpg)](https://www.youtube.com/shorts/nSrliG1GJw8)
 
-**Online demo:** [Watch the HourBook project video on RepoClip](https://repoclip.io/v/44f4d559-72bc-4d9e-a7d8-db735b13273c)
+**[▶ Watch HourBook on YouTube Shorts](https://www.youtube.com/shorts/nSrliG1GJw8)**
 
-The repository is expected to contain the local video at `docs/videos/hourbook-demo.mp4`. Keep this path and filename unchanged, or update the link above if you rename the video.
+[![Watch the RepoClip project walkthrough](https://repoclip.io/api/badge/44f4d559-72bc-4d9e-a7d8-db735b13273c)](https://repoclip.io/v/44f4d559-72bc-4d9e-a7d8-db735b13273c)
 
-## Features
+</div>
+
+The YouTube preview above is a clickable thumbnail; GitHub README Markdown does not embed a playable YouTube player. A repository-hosted MP4 can be linked as a file, but GitHub does not reliably render a repository MP4 as an inline README player. The local video path used by this repository is `docs/videos/hourbook-demo.mp4`.
+
+## Core Features
 
 ### User
-- Register, log in, and verify accounts with OTP.
-- Browse and search sports grounds.
-- View ground details, images, amenities, operating hours, and hourly prices.
-- Check available time slots and create bookings.
-- Pay through Razorpay and view booking history/status.
+- Account registration, login, and OTP-based verification.
+- Browse and search available sports grounds.
+- View ground information, images, amenities, operating hours, and hourly pricing.
+- Check available time slots and submit booking requests.
+- Complete payments through Razorpay.
+- View booking history and booking status.
 - Manage profile details and cancel eligible bookings.
 
 ### Vendor
-- Register, log in, and manage a vendor profile.
-- Submit KYC information and documents and view KYC status.
-- Add, edit, activate/deactivate, and view grounds.
-- Configure sport, ground type, location, price, operating hours, slot duration, amenities, and images.
+- Vendor registration, login, and profile management.
+- Submit KYC details/documents and track verification status.
+- Create, update, activate, deactivate, and manage grounds.
+- Configure sport type, ground type, location, pricing, operating hours, slot duration, amenities, and images.
 - View bookings for vendor-owned grounds and booking/revenue summaries.
 
 ### Admin
-- Access the admin dashboard.
+- Admin dashboard and administrative access controls.
 - Manage users and vendors.
-- Review vendor KYC and approve/reject grounds.
-- View and manage grounds and bookings.
+- Review vendor KYC submissions.
+- Approve or reject grounds.
+- View and manage platform grounds and bookings.
 
-### Booking and payments
-- Hourly sports-ground reservations.
-- Server-side availability and booking validation.
+### Booking and payment
+- Hourly sports-ground booking workflow.
+- Server-side validation of ground status, operating hours, date, time, and slot duration.
 - Pending and confirmed booking states.
-- Razorpay order creation and server-side payment signature verification.
+- Razorpay order creation.
+- Server-side Razorpay payment signature verification.
 - Booking confirmation only after successful payment verification.
 - Configurable expiry handling for stale pending bookings.
 
-## Booking and Payment Flow
-
-1. The user selects a ground, date, and time slot.
-2. The server validates the ground's status, operating hours, requested date/time, slot duration, and existing bookings.
-3. A booking is created in a pending state and a Razorpay order is created.
-4. The client completes Razorpay Checkout.
-5. The server validates the returned order/payment details and verifies the Razorpay HMAC-SHA256 signature.
-6. The booking is confirmed only after successful server-side payment verification.
-
-The browser is not treated as the authority for payment success. Pending and confirmed bookings are considered when checking slot conflicts. The application also has configurable expiry settings for stale pending bookings.
-
-## Application Architecture
-
-HourBook uses a layered Spring Boot architecture:
+## Booking and Payment Lifecycle
 
 ```text
-Browser (HTML / CSS / JavaScript / Thymeleaf)
-                    |
-                    v
-          Web Controllers / REST APIs
-                    |
-                    v
-                Services
-             (business logic)
-                    |
-                    v
-       Spring Data JPA Repositories
-                    |
-                    v
-                  MySQL
-
-          Razorpay Checkout / API
-       (server-side order and signature checks)
+User selects ground, date and time
+                 |
+                 v
+      Server validates availability
+                 |
+                 v
+       Booking created as PENDING
+                 |
+                 v
+       Razorpay order is created
+                 |
+                 v
+       User completes checkout
+                 |
+                 v
+ Server verifies payment signature
+                 |
+          +------+------+
+          |             |
+        Valid         Invalid
+          |             |
+          v             v
+      CONFIRMED       Not confirmed
 ```
 
-The codebase separates controllers, services, repositories, entities/models, DTOs, security components, configuration, and exception handling.
+The browser is not treated as the authority for payment success. The backend verifies the Razorpay response using the payment signature before confirming a booking. Pending and confirmed bookings are considered during availability checks; stale pending bookings can be handled through the configured expiry settings.
 
-## AWS Cloud Deployment
+## Architecture
 
-The AWS deployment uses an EC2-hosted Spring Boot application behind Nginx, with a private Amazon RDS MySQL database.
-
-### AWS infrastructure
-
-| Component | Configuration |
-|---|---|
-| Cloud provider | Amazon Web Services (AWS) |
-| Region | Asia Pacific (Hyderabad), `ap-south-2` |
-| Compute | Amazon EC2, `t3.small` |
-| Operating system | Ubuntu Server 24.04 LTS |
-| Java runtime | Java 17 |
-| Application framework | Spring Boot |
-| Reverse proxy | Nginx |
-| Application port | `8989` (internal) |
-| Database | Amazon RDS for MySQL |
-| Database version | MySQL 8.4 |
-| Database networking | Private VPC connectivity |
-| Process management | Linux systemd |
-| Domain/DNS provider | Hostinger |
-| AWS application URL | [https://hourbook.vikasgabale.in](https://hourbook.vikasgabale.in) |
-
-### AWS request and data flow
+HourBook follows a layered Spring Boot architecture.
 
 ```text
-                 Internet users
-                       |
-                       v
-          hourbook.vikasgabale.in
-                 Hostinger DNS
-                       |
-                       v
-                  HTTPS / TLS
-                       |
-                       v
-                AWS EC2 instance
-                Ubuntu 24.04 LTS
-                   t3.small
-                       |
-                       v
-                     Nginx
-                Reverse proxy
-                       |
-                       v
-             Spring Boot application
-                    Java 17
-                 Port 8989
-                       |
-                       v
-               Amazon RDS MySQL
-                  MySQL 8.4
-                 Private VPC
+                  Client Browser
+             Thymeleaf / HTML / CSS / JS
+                         |
+                         v
+              Controllers / REST APIs
+                         |
+                         v
+                   Service Layer
+                Business Rules & Logic
+                         |
+                         v
+             Spring Data JPA Repositories
+                         |
+                         v
+                       MySQL
+
+                 Razorpay Checkout
+                         |
+                         v
+             Server-side Verification
 ```
 
-### EC2 application server
-
-The deployed application server configuration includes:
-- Amazon EC2 `t3.small` instance.
-- Ubuntu Server 24.04 LTS.
-- Java 17 runtime and Maven build environment.
-- Spring Boot application deployment.
-- Nginx reverse proxy.
-- Application listening internally on port `8989`.
-- systemd service for managing the application process.
-
-### Nginx reverse proxy
-
-Nginx receives incoming web requests and forwards application traffic to the Spring Boot service on the internal port `8989`. The public application is accessed through the configured domain and HTTPS endpoint.
-
-### Amazon RDS
-
-- Managed MySQL database (MySQL 8.4).
-- Hosted within the AWS VPC.
-- Private connectivity from the EC2 application server.
-- Database access should be restricted to authorized application infrastructure rather than exposed directly to the public internet.
-
-### Security and networking
-
-- Keep the RDS database private.
-- Restrict inbound traffic using security groups.
-- Permit database connectivity only from authorized application infrastructure.
-- Use HTTPS for public application traffic.
-- Keep passwords, JWT signing secrets, payment credentials, and mail credentials out of source control.
-- Use least-privilege IAM permissions for AWS resource access.
-
-### Planned cloud integrations
-
-The following are roadmap items and are not represented as completed integrations in this README:
-
-| Service | Intended purpose | Status |
-|---|---|---|
-| Amazon S3 | Ground images and KYC document storage | Planned |
-| AWS Secrets Manager | Centralized application secrets | Planned |
-| EC2 IAM role | Application access to AWS resources | Planned / verify before claiming complete |
-| Resend | Transactional email and OTP delivery | Planned |
-| Cloud monitoring | Application and infrastructure monitoring | Future improvement |
-
-## Render Deployment
-
-HourBook also has a separate hosted deployment on Render:
-
-**Application:** [https://hourbook.onrender.com](https://hourbook.onrender.com)
-
-The Render deployment is separate from AWS. Its database, environment variables, and external-service configuration may differ from the AWS environment.
+The codebase separates web/API controllers, services, repositories, entities, DTOs, security components, configuration, and exception handling.
 
 ## Technology Stack
 
-| Area | Technologies |
+| Category | Technologies |
 |---|---|
 | Language | Java 17 |
-| Backend framework | Spring Boot 3.5.x, Spring MVC |
-| Persistence | Spring Data JPA, Hibernate, MySQL |
-| Web UI | Thymeleaf, HTML, CSS, JavaScript, Bootstrap |
+| Backend | Spring Boot 3.5.x, Spring MVC |
+| Persistence | Spring Data JPA, Hibernate |
+| Database | MySQL |
+| Frontend | Thymeleaf, HTML, CSS, JavaScript, Bootstrap |
 | Security | Spring Security, JWT/JJWT, role-based authorization |
 | Payments | Razorpay Java SDK |
-| Email | Spring Mail; SMTP configuration supplied through application configuration |
+| Email | Spring Mail / configured SMTP integration |
 | Validation | Jakarta Bean Validation |
 | Build | Maven |
-| Cloud | AWS EC2, Amazon RDS, Nginx, Ubuntu |
-| Testing/API tools | JUnit, Spring Boot Test, Postman |
-| Version control | Git and GitHub |
+| Cloud deployment | AWS EC2, Amazon RDS, Nginx, Ubuntu |
+| Additional deployment | Render |
+| Testing and API tools | JUnit, Spring Boot Test, Postman |
+| Version control | Git, GitHub |
 
-## Prerequisites
+## AWS Deployment
 
-- JDK 17.
-- Maven, or the Maven wrapper included in the repository.
-- MySQL 8.0 or later.
-- Git.
-- An IDE such as IntelliJ IDEA.
-- Razorpay test credentials for payment testing.
-- SMTP credentials if testing email/OTP functionality.
+The AWS deployment runs the Spring Boot application on an EC2 instance behind Nginx and connects to a private Amazon RDS for MySQL database.
+
+### Infrastructure
+
+| Component | Configuration |
+|---|---|
+| AWS Region | Asia Pacific (Hyderabad), `ap-south-2` |
+| Compute | Amazon EC2 `t3.small` |
+| Operating system | Ubuntu Server 24.04 LTS |
+| Java runtime | Java 17 |
+| Reverse proxy | Nginx |
+| Application port | `8989` (internal) |
+| Database | Amazon RDS for MySQL 8.4 |
+| Database network | Private VPC connectivity |
+| Process management | Linux systemd |
+| DNS / domain provider | Hostinger |
+| Application URL | [hourbook.vikasgabale.in](https://hourbook.vikasgabale.in) |
+
+### Request and data flow
+
+```text
+                Public Internet
+                       |
+                       v
+        hourbook.vikasgabale.in
+                 DNS / HTTPS
+                       |
+                       v
+                 AWS EC2
+             Ubuntu 24.04 LTS
+                  t3.small
+                       |
+                       v
+                     Nginx
+                Reverse Proxy
+                       |
+                       v
+             Spring Boot Application
+                  Java 17
+                Internal :8989
+                       |
+                       v
+              Amazon RDS MySQL
+               Private VPC
+```
+
+### Deployment characteristics
+- Spring Boot application runs as a Linux systemd-managed service.
+- Nginx acts as the reverse proxy for incoming application traffic.
+- The application listens on internal port `8989`.
+- Amazon RDS is accessed privately from the application infrastructure.
+- Public application traffic uses the configured HTTPS domain.
+- Database and application secrets must remain outside source control.
+
+### Planned cloud improvements
+
+The following are roadmap items, not claims of completed implementation:
+
+| Service / capability | Intended use | Status |
+|---|---|---|
+| Amazon S3 | Ground images and KYC document storage | Planned |
+| AWS Secrets Manager | Centralized secrets management | Planned |
+| EC2 IAM role | Least-privilege access to AWS services | Planned / verify implementation |
+| Resend | Transactional email and OTP delivery | Planned |
+| Monitoring and alerting | Application and infrastructure observability | Future improvement |
+
+## Render Deployment
+
+A separate Render deployment is also available:
+
+**[https://hourbook.onrender.com](https://hourbook.onrender.com)**
+
+The Render environment is independent of AWS and may use different configuration, data, and external-service credentials.
 
 ## Run Locally
+
+### Requirements
+- JDK 17
+- MySQL 8.0 or later
+- Git
+- Maven, or the Maven Wrapper included in the repository
+- An IDE such as IntelliJ IDEA
+- Razorpay test credentials for payment testing
+- SMTP credentials if testing email/OTP delivery
 
 ### 1. Clone the repository
 
@@ -240,17 +261,19 @@ git clone https://github.com/Vikasgabale9/HourBook.git
 cd HourBook
 ```
 
-### 2. Create a MySQL database
+### 2. Create the database
+
+Create a local MySQL database:
 
 ```sql
 CREATE DATABASE hourbook;
 ```
 
-Use a dedicated local database user where possible rather than a production/admin account.
+Use a dedicated local database user rather than a production database account.
 
-### 3. Configure application properties
+### 3. Configure the application
 
-Use `src/main/resources/application-example.properties` as the starting point if it exists in your checkout. Create your local `src/main/resources/application.properties` and configure your own values. Example:
+Create your local `src/main/resources/application.properties` (or use the project's example configuration if present). The following is an illustrative starting point; confirm property names against the application's current configuration.
 
 ```properties
 spring.application.name=HourBook
@@ -278,29 +301,29 @@ spring.mail.properties.mail.smtp.auth=true
 spring.mail.properties.mail.smtp.starttls.enable=true
 ```
 
-Replace every placeholder with your own values. Never commit populated `application.properties`, `.env` files, passwords, API keys, or other secrets.
+Replace all placeholders with your own local values. Do not commit populated configuration files, passwords, API keys, JWT secrets, or other credentials.
 
 ### 4. Build and run
 
-Using Maven:
+**Windows PowerShell**
 
-```bash
-mvn clean package
-mvn spring-boot:run
+```powershell
+.\mvnw.cmd clean package
+.\mvnw.cmd spring-boot:run
 ```
 
-Or use the Maven wrapper:
+**Linux / macOS**
 
 ```bash
 ./mvnw clean package
 ./mvnw spring-boot:run
 ```
 
-On Windows:
+Alternatively, if Maven is installed:
 
-```powershell
-.\mvnw.cmd clean package
-.\mvnw.cmd spring-boot:run
+```bash
+mvn clean package
+mvn spring-boot:run
 ```
 
 ### 5. Open the application
@@ -309,58 +332,54 @@ On Windows:
 http://localhost:8989
 ```
 
-The default local port is `8989`, unless overridden by configuration.
+The port can be changed through application configuration.
 
 ## Configuration Reference
 
-The deployed application uses environment-based configuration for sensitive values. Confirm the exact environment-variable-to-property mappings in the current application configuration before deploying.
+The application needs environment-specific values for database access, authentication, payments, and email. Exact environment-variable mappings should be checked against the current application configuration before deployment.
 
-| Variable / property | Purpose |
+| Configuration | Purpose |
 |---|---|
-| `DB_PASSWORD` | Database password, if mapped by the deployment configuration |
-| `RAZORPAY_KEY_ID` | Razorpay key ID, if mapped by the deployment configuration |
-| `RAZORPAY_KEY_SECRET` | Razorpay API secret, if mapped by the deployment configuration |
-| `RAZORPAY_WEBHOOK_SECRET` | Webhook verification secret, if webhook handling is configured |
-| `MAIL_USERNAME` | Email account used to send mail |
-| `MAIL_PASSWORD` | SMTP credential |
-| `JWT_SECRET` | JWT signing secret |
-| `PORT` | Hosting platform port override; application default is `8989` |
-| `hourbook.booking.pending-timeout-minutes` | Pending-booking expiry timeout; configured default is 15 minutes |
-| `hourbook.booking.expiry-check-ms` | Pending-booking expiry check interval; configured default is 60000 ms |
+| Database URL / username / password | MySQL connectivity |
+| JWT signing secret | Token signing and validation |
+| Razorpay key ID and secret | Payment order creation and verification |
+| Razorpay webhook secret | Webhook signature validation, if webhook handling is enabled |
+| SMTP username and password | Outbound email / OTP delivery |
+| Server port | Application listener / hosting platform configuration |
+| Pending-booking timeout | Expiry threshold for pending bookings |
+| Booking expiry check interval | Frequency of pending-booking expiry checks |
 
-Update this table whenever configuration names change in the application.
+Never place real production secrets in this README or commit them to Git.
 
 ## Authentication and Security
 
-The application has REST APIs and server-rendered Thymeleaf pages:
 - REST APIs use Spring Security, JWT authentication, and role-based authorization.
-- Web dashboards use session checks for user/vendor/admin pages; admin routes also use an interceptor.
-- Razorpay payments use server-side signature verification.
-- Database passwords, JWT signing secrets, payment credentials, and mail credentials must be supplied outside source control.
+- Server-rendered dashboards use session checks for protected user/vendor/admin pages; admin routes also use an interceptor.
+- Payment confirmation depends on server-side Razorpay signature verification.
+- Database credentials, JWT signing secrets, payment credentials, and email credentials must be stored outside source control.
+- If a credential is accidentally committed, rotate it. Deleting it from the latest commit does not invalidate the exposed credential.
 
-If a credential is ever committed, rotate it. Removing it from the latest commit alone does not invalidate it.
-
-## Project Structure
+## Repository Structure
 
 ```text
 HourBook/
 ├── src/
 │   ├── main/
 │   │   ├── java/com/app/hourbook/
-│   │   │   ├── config/         # Security, web, upload configuration, admin interceptor
-│   │   │   ├── controller/     # Admin, user, vendor, ground and booking controllers
-│   │   │   ├── dto/            # Request/response data transfer objects
-│   │   │   ├── email/          # Email and OTP functionality
-│   │   │   ├── enums/          # Booking, payment, ground, KYC and role enums
-│   │   │   ├── exception/      # Custom exceptions and global exception handling
-│   │   │   ├── model/          # JPA entities/domain models
-│   │   │   ├── repository/     # Spring Data repositories
-│   │   │   ├── security/       # JWT filter and JWT service
-│   │   │   ├── service/        # Business logic
-│   │   │   └── specification/  # Dynamic query specifications
+│   │   │   ├── config/          # Security, web and application configuration
+│   │   │   ├── controller/      # User, vendor, admin, ground and booking endpoints
+│   │   │   ├── dto/             # Request and response DTOs
+│   │   │   ├── email/           # Email and OTP functionality
+│   │   │   ├── enums/           # Roles and domain status enums
+│   │   │   ├── exception/       # Custom and global exception handling
+│   │   │   ├── model/           # JPA entities / domain models
+│   │   │   ├── repository/      # Spring Data repositories
+│   │   │   ├── security/        # JWT and security components
+│   │   │   ├── service/         # Business logic
+│   │   │   └── specification/   # Dynamic query specifications
 │   │   └── resources/
-│   │       ├── templates/
-│   │       ├── static/
+│   │       ├── templates/       # Thymeleaf views
+│   │       ├── static/          # CSS, JavaScript and static assets
 │   │       └── application.properties
 │   └── test/
 ├── docs/
@@ -372,46 +391,60 @@ HourBook/
 └── README.md
 ```
 
-Templates and static resources are under `src/main/resources/templates` and `src/main/resources/static`.
+This is a high-level structure; exact package and file names may evolve as the project changes.
 
 ## Testing
 
-Run the automated test suite:
+Run the test suite:
 
 ```bash
 mvn test
 ```
 
-For manual API checks, use Postman and test authentication, user/vendor/admin access, ground operations, booking validation, and payment verification. Use provider test credentials for payment tests.
+Or with the Maven Wrapper:
 
-## Production Readiness Notes
+```powershell
+.\mvnw.cmd test
+```
 
-- Booking availability must be validated on the server; hiding a slot in the UI is not sufficient.
-- Payment success must only be accepted after server-side signature verification.
-- Review concurrency/race-condition protection for simultaneous booking attempts.
-- Use database migrations rather than relying solely on automatic schema updates for controlled production releases.
-- Add rate limiting, monitoring, backup/recovery, and automated integration tests.
-- Uploaded KYC documents and ground images require secure storage and access controls. Do not commit runtime uploads or private documents to the repository.
+For manual API verification, use Postman to exercise authentication, role permissions, ground management, booking validation, and payment verification. Use Razorpay test credentials for payment testing.
 
-## Future Improvements
+## Engineering Considerations
 
-- Automated integration and end-to-end tests.
-- Stronger concurrency controls for simultaneous booking attempts.
-- Payment webhook reconciliation.
-- Amazon S3 integration for uploads.
-- AWS Secrets Manager integration.
-- Resend integration for transactional email and OTP.
-- CI/CD automation, monitoring, and observability.
+- **Server-side booking validation:** availability must be checked by the backend; hiding a slot in the UI is not sufficient.
+- **Payment verification:** a client-side success response alone must never confirm a booking.
+- **Concurrency:** simultaneous booking attempts need robust database-level or distributed coordination to prevent double booking.
+- **Schema management:** controlled production releases should use database migrations rather than relying only on automatic schema updates.
+- **File security:** KYC documents and uploaded ground images require access controls and secure storage.
+- **Operational reliability:** production deployments should include backups, monitoring, alerting, and tested recovery procedures.
+
+## Roadmap
+
+- Expand automated integration and end-to-end test coverage.
+- Strengthen concurrency protection for simultaneous booking attempts.
+- Add payment webhook reconciliation and operational recovery paths.
+- Integrate Amazon S3 for uploaded images and documents.
+- Centralize application secrets with AWS Secrets Manager.
+- Add transactional email delivery through Resend.
+- Improve CI/CD, monitoring, and observability.
 
 ## License
 
-No explicit open-source license is specified in this repository. Unless a license is added, do not assume that others have permission to redistribute or reuse the code.
+No explicit open-source license is currently specified here. Unless a license is added to the repository, do not assume that the code is licensed for reuse or redistribution.
 
 ## Author
 
 **Vikas Vitthalrao Gabale**  
-Java Developer | Spring Boot | REST APIs | MySQL | AWS
+Java Developer · Spring Boot · REST APIs · MySQL · AWS
 
-- GitHub: [Vikasgabale9](https://github.com/Vikasgabale9)
-- Portfolio: [vikasgabale9.github.io/Portfolio](https://vikasgabale9.github.io/Portfolio/)
-- Project: [HourBook](https://github.com/Vikasgabale9/HourBook)
+- **GitHub:** [Vikasgabale9](https://github.com/Vikasgabale9)
+- **Portfolio:** [vikasgabale9.github.io/Portfolio](https://vikasgabale9.github.io/Portfolio/)
+- **Project repository:** [github.com/Vikasgabale9/HourBook](https://github.com/Vikasgabale9/HourBook)
+
+---
+
+<div align="center">
+
+**Built with Java and Spring Boot.**
+
+</div>
