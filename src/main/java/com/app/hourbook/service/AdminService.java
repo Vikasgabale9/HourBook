@@ -131,51 +131,34 @@ public ApiResponse<AdminLoginResponse> login(AdminLoginRequest request) {
 	            "Verification completed"
 	    );
 	}
+	public void createDefaultAdminsIfMissing() {
 
-public void createDefaultAdminsIfMissing() {
-    createDefaultAdmin(
-        "admin1",
-        "admin@hourbook.com",
-        "admin@123"
-    );
+		String email = System.getenv("ADMIN_EMAIL");
+		String rawPassword = System.getenv("ADMIN_PASSWORD");
 
-    createDefaultAdmin(
-        "admin2",
-        "vikasgabale@hourbook.com",
-        "admin@123"
-    );
+		if (email == null || email.isBlank()
+				|| rawPassword == null || rawPassword.isBlank()) {
+			throw new IllegalStateException(
+					"ADMIN_EMAIL or ADMIN_PASSWORD is missing"
+			);
+		}
 
-    createDefaultAdmin(
-        "admin3",
-        "vikas@hourbook.com",
-        "admin@123"
-    );
-}
+		String username = "admin";
 
-private void createDefaultAdmin(
-        String username,
-        String email,
-        String rawPassword) {
+		AppAdmin admin = adminRepository.findByEmail(email)
+				.orElseGet(() -> adminRepository.findByUsername(username)
+						.orElseGet(AppAdmin::new));
 
-    if (adminRepository.existsByUsernameOrEmail(username, email)) {
-        System.out.println(
-            "Default admin already exists: " + username
-        );
-        return;
-    }
+		admin.setUsername(username);
+		admin.setEmail(email);
+		admin.setPassword(passwordEncoder.encode(rawPassword));
+		admin.setRole(Role.ROLE_ADMIN);
+		admin.setVerified(true);
+		admin.setOtp(null);
+		admin.setToken(null);
 
-    AppAdmin admin = new AppAdmin();
-    admin.setUsername(username);
-    admin.setEmail(email);
-    admin.setPassword(passwordEncoder.encode(rawPassword));
-    admin.setRole(Role.ROLE_ADMIN);
-    admin.setVerified(true);
-    admin.setOtp(null);
-    admin.setToken(null);
+		adminRepository.save(admin);
 
-    adminRepository.save(admin);
-
-    System.out.println("Created default admin: " + username);
-}
-
+		System.out.println("Production admin account initialized.");
+	}
 }
